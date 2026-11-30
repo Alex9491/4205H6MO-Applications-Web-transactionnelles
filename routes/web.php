@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\RechercheMenuController;
 use App\Http\Controllers\RecetteController;
 use App\Http\Controllers\RechercheRecetteController;
 use App\Http\Controllers\InscriptionController;
@@ -18,8 +20,22 @@ Route::get('/compte', [CompteController::class, 'show'])
 Route::get('/recherche/recettes', RechercheRecetteController::class)
     ->name('recherche.recettes');
 
+Route::get('/recherche/menus', RechercheMenuController::class)
+    ->name('recherche.menus');
+
 Route::resource('recettes', RecetteController::class)
     ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'auth');
+
+Route::resource('menus', MenuController::class)
+    ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'auth');
+
+Route::post('/menus/{menu}/recettes', [MenuController::class, 'attachRecette'])
+    ->middleware('auth')
+    ->name('menus.recettes.attach');
+
+Route::delete('/menus/{menu}/recettes/{recette}', [MenuController::class, 'detachRecette'])
+    ->middleware('auth')
+    ->name('menus.recettes.detach');
 
 Route::get('/inscription', [InscriptionController::class, 'create'])
     ->middleware('guest')->name('register');

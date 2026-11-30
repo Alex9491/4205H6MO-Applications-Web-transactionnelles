@@ -160,6 +160,8 @@ Critères d'acceptation :
 
 ### 4. Rechercher un menu
 
+**Statut : Complété**
+
 En tant que user/guest, je veux rechercher un menu.
 
 Critères d'acceptation :
@@ -207,6 +209,8 @@ Critères d'acceptation :
 
 ### 8. Créer un menu
 
+**Statut : Complété**
+
 En tant que user, je veux créer un menu.
 
 Critères d'acceptation :
@@ -216,6 +220,8 @@ Critères d'acceptation :
 - Le nouveau menu apparaît dans la liste des menus.
 
 ### 9. Modifier un menu
+
+**Statut : Complété**
 
 En tant que user, je veux modifier un menu.
 
@@ -227,6 +233,8 @@ Critères d'acceptation :
 
 ### 10. Supprimer un menu
 
+**Statut : Complété**
+
 En tant que user, je veux supprimer un menu.
 
 Critères d'acceptation :
@@ -236,6 +244,8 @@ Critères d'acceptation :
 - Le menu supprimé n'apparaît plus dans la liste des menus.
 
 ### 11. Ajouter une recette à un menu
+
+**Statut : Complété**
 
 En tant que user, je veux ajouter une recette à un menu.
 
@@ -297,18 +307,27 @@ Critères d'acceptation :
 
 ## Routes principales
 
-Les routes suivantes sont disponibles pour la gestion des recettes.
+Les routes suivantes sont disponibles pour la gestion des recettes et des menus.
 
-| Méthode HTTP | Route                      | Fonction                               |
-| ------------ | -------------------------- | -------------------------------------- |
-| GET          | `/recettes`                | Afficher la liste des recettes         |
-| GET          | `/recettes/create`         | Afficher le formulaire de création     |
-| POST         | `/recettes`                | Enregistrer une nouvelle recette       |
-| GET          | `/recettes/{recette}`      | Afficher le détail d'une recette       |
-| GET          | `/recettes/{recette}/edit` | Afficher le formulaire de modification |
-| PATCH        | `/recettes/{recette}`      | Enregistrer les modifications          |
-| DELETE       | `/recettes/{recette}`      | Supprimer une recette                  |
-| GET          | `/recits/`                 | Afficher les récits utilisateurs       |
+| Méthode HTTP | Route                          | Fonction                               |
+| ------------ | ------------------------------ | -------------------------------------- |
+| GET          | `/recettes`                    | Afficher la liste des recettes         |
+| GET          | `/recettes/create`             | Afficher le formulaire de création     |
+| POST         | `/recettes`                    | Enregistrer une nouvelle recette       |
+| GET          | `/recettes/{recette}`          | Afficher le détail d'une recette       |
+| GET          | `/recettes/{recette}/edit`     | Afficher le formulaire de modification |
+| PATCH        | `/recettes/{recette}`          | Enregistrer les modifications          |
+| DELETE       | `/recettes/{recette}`          | Supprimer une recette                  |
+| GET          | `/menus`                       | Afficher la liste des menus            |
+| GET          | `/menus/create`                | Afficher le formulaire de création     |
+| POST         | `/menus`                       | Enregistrer un nouveau menu            |
+| GET          | `/menus/{menu}`                | Afficher le détail d'un menu           |
+| GET          | `/menus/{menu}/edit`           | Afficher le formulaire de modification |
+| PUT/PATCH    | `/menus/{menu}`                | Enregistrer les modifications          |
+| DELETE       | `/menus/{menu}`                | Supprimer un menu                      |
+| POST         | `/menus/{menu}/recettes`        | Ajouter une recette au menu            |
+| GET          | `/recherche/menus`             | Rechercher des menus                  |
+| GET          | `/recits/`                     | Afficher les récits utilisateurs       |
 
 Pour afficher toutes les routes enregistrées dans Laravel :
 
@@ -323,6 +342,8 @@ Une transaction est nécessaire lors de la suppression d'une recette, car cette 
 Les avis associés à la recette sont supprimés avant la recette afin de respecter la contrainte de clé étrangère entre les tables `Avis` et `Recettes`. Les deux opérations sont exécutées dans une transaction pour garantir qu'elles réussissent ensemble ou qu'elles sont annulées en cas d'erreur.
 
 Aucune transaction n'est nécessaire pour la création d'une recette, car cette opération effectue une seule écriture principale dans la table `Recettes`.
+
+La suppression d'un menu utilise une transaction pour détacher les recettes associées dans `Menu_Recettes` avant de supprimer le menu dans `Menus`. Cela garantit que les deux opérations réussissent ensemble ou sont annulées en cas d'erreur.
 
 ## API REST (Sanctum)
 

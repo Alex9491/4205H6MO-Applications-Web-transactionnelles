@@ -54,4 +54,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Recette::class, 'idutilisateur', 'idUtilisateurs');
     }
+
+    public function menus(): HasMany
+    {
+        return $this->hasMany(Menu::class, 'idutilisateur', 'idUtilisateurs');
+    }
 }

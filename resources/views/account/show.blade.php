@@ -19,4 +19,19 @@
     @empty
         <p>Vous n'avez pas encore créé de recettes.</p>
     @endforelse
+
+    <h2>Mes menus</h2>
+
+    @forelse ($user->menus as $menu)
+        <article>
+            <h3>
+                <a href="{{ route('menus.show', $menu) }}">
+                    {{ $menu->nom }}
+                </a>
+            </h3>
+            <p>{{ $menu->description }}</p>
+        </article>
+    @empty
+        <p>{{ __('interface.no_menus') }}</p>
+    @endforelse
 @endsection

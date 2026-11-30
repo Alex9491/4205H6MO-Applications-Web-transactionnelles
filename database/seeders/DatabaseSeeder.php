@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Categorie;
 use App\Models\Recette;
 use App\Models\Avis;
+use App\Models\Menu;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -43,5 +44,17 @@ class DatabaseSeeder extends Seeder
         Avis::factory()->sansUtilisateur()->create([
             'idrecette' => $recettes->first()->idrecette,
         ]);
+
+        $menus = Menu::factory()
+            ->count(4)
+            ->create([
+                'idutilisateur' => $utilisateur->idUtilisateurs,
+            ]);
+
+        foreach ($menus as $menu) {
+            $menu->recettes()->attach(
+                $recettes->random(fake()->numberBetween(2, 3))->modelKeys()
+            );
+        }
     }
 }
