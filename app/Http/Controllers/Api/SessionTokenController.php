@@ -40,7 +40,7 @@ class SessionTokenController extends Controller
                 'courriel' => $user->courriel,
                 'role' => $user->role,
             ],
-        ], 201);
+        ]);
     }
 
     public function destroy(Request $request): Response
