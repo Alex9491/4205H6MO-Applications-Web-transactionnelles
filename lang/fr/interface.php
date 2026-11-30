@@ -52,4 +52,8 @@ return [
     'date' => 'Date',
     'no_reviews' => 'Aucun avis pour cette recette.',
     'email_taken' => 'Ce courriel est déjà utilisé.',
+    'actions' => 'Actions',
+    'confirm_delete_user' => 'Voulez-vous vraiment supprimer cet utilisateur ?',
+    'cannot_delete_own_account' => 'Vous ne pouvez pas supprimer votre propre compte.',
+    'user_deleted' => 'Utilisateur supprimé avec succès.',
 ];
