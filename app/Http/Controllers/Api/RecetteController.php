@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Resources\RecetteResource;
 use App\Models\Recette;
 use App\Http\Requests\EnregistrerRecetteApiRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -64,14 +66,12 @@ class RecetteController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Recette $recette)
     {
-        $recette = Recette::query()
-            ->with([
-                'user:idUtilisateurs,nom',
-                'categorie:idcategorie,nom',
-            ])
-            ->findOrFail($id);
+        $recette->load([
+            'user:idUtilisateurs,nom',
+            'categorie:idcategorie,nom',
+        ]);
 
         return new RecetteResource($recette);
     }
@@ -79,10 +79,8 @@ class RecetteController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(EnregistrerRecetteApiRequest $request, int $id): RecetteResource
+    public function update(EnregistrerRecetteApiRequest $request, Recette $recette): RecetteResource
     {
-    $recette = Recette::query()->findOrFail($id);
-
     $data = $request->safe()->except('image');
     $newPath = $request->file('image')?->store('recettes', 'public');
     $oldPath = $recette->image_path;
@@ -116,15 +114,16 @@ class RecetteController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(int $id)
+    public function destroy(Recette $recette)
     {
-    $recette = Recette::query()->findOrFail($id);
-
     Gate::authorize('delete', $recette);
 
     $oldPath = $recette->image_path;
 
-    $recette->delete();
+    DB::transaction(function () use ($recette) {
+        $recette->avis()->delete();
+        $recette->delete();
+    });
 
     if ($oldPath) {
         Storage::disk('public')->delete($oldPath);

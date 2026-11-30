@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +29,7 @@ class SessionTokenController extends Controller
             ]);
         }
 
-        $token = $user->createToken('api')->plainTextToken;
+        $token = $user->createToken('api', ['*'], now()->addDay())->plainTextToken;
 
         return response()->json([
             'token' => $token,
@@ -42,12 +43,13 @@ class SessionTokenController extends Controller
         ], 201);
     }
 
-    public function destroy(Request $request): JsonResponse
+    public function destroy(Request $request): Response
     {
-        $request->user()?->currentAccessToken()?->delete();
+        $token = $request->user()?->currentAccessToken();
+        abort_unless($token instanceof \Laravel\Sanctum\PersonalAccessToken, 403);
 
-        return response()->json([
-            'message' => 'Jeton révoqué.',
-        ]);
+        $token->delete();
+
+        return response()->noContent();
     }
 }
