@@ -324,6 +324,50 @@ Les avis associés à la recette sont supprimés avant la recette afin de respec
 
 Aucune transaction n'est nécessaire pour la création d'une recette, car cette opération effectue une seule écriture principale dans la table `Recettes`.
 
+## API REST (Sanctum)
+
+L'API est accessible sous le préfixe `/api`. Les routes publiques sont limitées
+à 60 requêtes par minute, sauf la connexion, limitée à 6 requêtes par minute.
+Les routes protégées utilisent un jeton Sanctum transmis dans l'en-tête
+`Authorization: Bearer <token>`. Le jeton créé à la connexion expire après un
+jour.
+
+| Méthode et chemin | Paramètres | Accès | Réponses HTTP attendues |
+| --- | --- | --- | --- |
+| `POST /api/login` | JSON : `courriel` et `motdepasse` (obligatoires). | Public; limite de 6/minute. | `200` avec le jeton et l'utilisateur; `422` si les identifiants ou les données sont invalides; `429` si la limite est dépassée. |
+| `POST /api/logout` | Aucun paramètre de corps. | Jeton Sanctum requis. | `204` si le jeton est révoqué; `401` si non authentifié; `403` si le jeton courant n'est pas un jeton personnel Sanctum. |
+| `GET /api/recettes` | Query string facultative : `page` pour la pagination. | Public; limite de 60/minute. | `200` avec une collection paginée; `429` si la limite est dépassée. |
+| `GET /api/recettes/{recette}` | Chemin : identifiant existant de la recette. | Public; limite de 60/minute. | `200` avec la recette; `404` si elle n'existe pas; `429` si la limite est dépassée. |
+| `POST /api/recettes` | JSON ou multipart : `nom` (requis, max. 120), `description` (requise, max. 5000), `idcategorie` (entier existant) et `image` (facultative, jpg/jpeg/png/webp, max. 2 Mo). | Jeton Sanctum requis; limite de 60/minute. | `201` avec la recette créée; `401` si non authentifié; `403` si non autorisé; `422` si les données sont invalides; `429` si la limite est dépassée. |
+| `PUT` ou `PATCH /api/recettes/{recette}` | Chemin : identifiant existant. Corps : `nom`, `description`, `idcategorie` et `image` facultatifs; les champs fournis sont validés comme à la création. | Jeton Sanctum requis; propriétaire de la recette; limite de 60/minute. | `200` avec la recette mise à jour; `401` si non authentifié; `403` si non autorisé; `404` si la recette n'existe pas; `422` si les données sont invalides; `429` si la limite est dépassée. |
+| `DELETE /api/recettes/{recette}` | Chemin : identifiant existant de la recette. | Jeton Sanctum requis; propriétaire de la recette; limite de 60/minute. | `204` sans contenu si supprimée; `401` si non authentifié; `403` si non autorisé; `404` si la recette n'existe pas; `429` si la limite est dépassée. |
+
+Pour la création, fournissez un `idcategorie` existant : bien que la validation
+de la requête le traite comme facultatif, la colonne correspondante en base de
+données exige une catégorie. L'API attribue elle-même l'identifiant de la
+recette.
+
+Exemple réel de réponse de `GET /api/recettes/951340` (données de démonstration) :
+
+```json
+{
+  "data": {
+    "id": 951340,
+    "nom": "animi rerum magnam",
+    "description": "Sequi ex distinctio minus sunt rerum quia. Tempore maiores quis nam veritatis. Maxime rem deleniti qui eum quis iure. Debitis nisi consequatur eos qui laboriosam nihil. Quisquam similique distinctio laboriosam molestiae quas quasi magni.",
+    "image_url": null,
+    "categorie": {
+      "id": 462459,
+      "nom": "itaque omnis"
+    },
+    "auteur": {
+      "id": 1,
+      "nom": "Gestionnaire des recettes"
+    }
+  }
+}
+```
+
 ## CI
 
 Le projet utilise GitHub Actions pour construire l'image Docker et vérifier la syntaxe PHP de `public/index.php`.

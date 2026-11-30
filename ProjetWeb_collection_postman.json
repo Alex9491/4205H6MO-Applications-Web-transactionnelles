@@ -1,0 +1,326 @@
+{
+  "info": {
+    "_postman_id": "3f46dd1c-8614-4d5d-8a2b-7792e79cddc8",
+    "name": "ProjetWeb_collection_postman",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54021660",
+    "_collection_link": "https://go.postman.co/collection/54021660-3f46dd1c-8614-4d5d-8a2b-7792e79cddc8?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Connexion API",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"courriel\": \"gestionnaire@example.test\",\n  \"motdepasse\": \"password\"\n}"
+        },
+        "url": {
+          "raw": "{{host}}/api/login",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Lister les recettes",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/api/recettes",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "recettes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Consulter un détail",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/api/recettes/54131",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "recettes",
+            "54131"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Créer une recette",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const response = pm.response.json();",
+              "",
+              "  if (response.data && typeof response.data.id === 'number') {",
+              "    pm.environment.set('recette_id', response.data.id);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Tarte aux bleuets\",\n  \"description\": \"Recette créée depuis Postman avec jeton Bearer.\",\n  \"idcategorie\": 462459\n}",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/recettes",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "recettes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Modifier avec PUT",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Tarte aux bleuets\",\n  \"description\": \"Description test modifier\",\n  \"idcategorie\": 462459\n}",
+          "options": {
+            "raw": {
+              "language": "text"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/recettes/{{recette_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "recettes",
+            "{{recette_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Supprimer une recette",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/api/recettes/{{recette_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "recettes",
+            "{{recette_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. Écriture sans jeton (401)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Recette sans jeton\",\n  \"description\": \"Essai d'écriture sans jeton pour vérifier le refus.\",\n  \"idcategorie\": 462459\n}"
+        },
+        "url": {
+          "raw": "{{host}}/api/recettes",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "recettes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. Déconnexion API",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/api/logout",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "logout"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
