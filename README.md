@@ -414,3 +414,12 @@ powershell
 docker compose down -v
 
 **Attention :** cette dernière commande supprime le volume de données de la base de données.
+
+## Démarche de tests assistée par IA
+
+- **Agent utilisé :** GitHub Copilot
+- **Critère visé :** Récit 16 - Suppression d'un utilisateur par un administrateur (`AdministrationDeleteTest`)
+- **Prompt utilisé :**
+  > « En utilisant le code de base du test dans CreationRecetteTest.php, fais-moi des tests dans un fichier qui s'appellera AdministrationDeleteTest.php pour tester la suppression d'un utilisateur (succès par un administrateur, refus pour son propre compte, refus 403 pour un membre et redirection vers login pour un invité, en vérifiant que la base de données reste intacte). »
+- **Commit correspondant :** `391cf58b06be1488aecf53db7575895909780964`
+- **Vérifications effectuées :** Relecture des assertions (`assertDatabaseMissing`, `assertDatabaseHas`, `assertForbidden`, `assertRedirect`), exécution de `php artisan test` en local sur SQLite en mémoire et validation des jobs `tests (Unit)` et `tests (Feature)` dans GitHub Actions.
