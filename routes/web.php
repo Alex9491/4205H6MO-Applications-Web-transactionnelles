@@ -1,16 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MenuController;
-use App\Http\Controllers\RechercheMenuController;
-use App\Http\Controllers\RecetteController;
-use App\Http\Controllers\RechercheRecetteController;
-use App\Http\Controllers\InscriptionController;
+use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompteController;
+use App\Http\Controllers\InscriptionController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\RecetteController;
+use App\Http\Controllers\RechercheMenuController;
+use App\Http\Controllers\RechercheRecetteController;
 use App\Http\Middleware\EnsureManager;
-use App\Http\Controllers\AdministrationController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
 
 Route::get('/', [RecetteController::class, 'index'])->name('home');
@@ -60,7 +60,6 @@ Route::get('/recits', function () {
     return view('recits');
 })->name('recits');
 
-
 Route::post('/langue', function (Request $request) {
     $data = $request->validate([
         'locale' => ['required', Rule::in(['fr', 'en'])],
@@ -74,4 +73,7 @@ Route::post('/langue', function (Request $request) {
 Route::middleware(['auth', EnsureManager::class])->group(function () {
     Route::get('/administration', [AdministrationController::class, 'index'])
         ->name('admin.index');
+
+    Route::delete('/administration/utilisateurs/{utilisateur}', [AdministrationController::class, 'destroy'])
+        ->name('admin.utilisateurs.destroy');
 });
