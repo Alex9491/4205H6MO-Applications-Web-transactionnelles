@@ -15,6 +15,13 @@
             </a>
 
             <div class="header-actions">
+                <a class="header-link" href="{{ route('recettes.index') }}">
+                    {{ __('interface.recipes_nav') }}
+                </a>
+                <a class="header-link" href="{{ route('menus.index') }}">
+                    {{ __('interface.menus_nav') }}
+                </a>
+
                 @auth
                     <a class="header-link" href="{{ route('account.show') }}">Mon compte</a>
 

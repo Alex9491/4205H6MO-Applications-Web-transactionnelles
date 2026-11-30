@@ -52,6 +52,11 @@
                             </a>
                         </h2>
 
+                        <p>
+                            {{ __('interface.author') }} :
+                            {{ $recette->user?->nom ?? __('interface.unknown_user') }}
+                        </p>
+
                         <p class="recipe-meta">
                             {{ $recette->categorie?->nom ?? __('interface.no_category') }}
                         </p>

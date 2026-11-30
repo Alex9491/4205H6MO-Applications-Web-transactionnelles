@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 
 class MenuController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $menus = Menu::query()
             ->with('user:idUtilisateurs,nom')
@@ -21,7 +21,15 @@ class MenuController extends Controller
             ->orderBy('nom')
             ->paginate(12);
 
-        return view('menus.index', compact('menus'));
+        $mesMenus = auth()->check()
+            ? $request->user()->menus()
+                ->with('user:idUtilisateurs,nom')
+                ->withCount('recettes')
+                ->orderBy('nom')
+                ->get()
+            : collect();
+
+        return view('menus.index', compact('menus', 'mesMenus'));
     }
 
     public function create(): View
@@ -56,7 +64,7 @@ class MenuController extends Controller
 
     public function show(Menu $menu): View
     {
-        $menu->load(['user', 'recettes.categorie']);
+        $menu->load(['user', 'recettes.categorie', 'recettes.user']);
 
         $recettesDisponibles = Recette::query()
             ->whereNotIn('idrecette', $menu->recettes->modelKeys())
