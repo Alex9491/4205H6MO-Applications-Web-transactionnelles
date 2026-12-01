@@ -129,6 +129,6 @@ class RecetteController extends Controller
         Storage::disk('public')->delete($oldPath);
     }
 
-    return response()->noContent();
+    return response()->json(['message' => 'Recette supprimée.']);
     }
 }

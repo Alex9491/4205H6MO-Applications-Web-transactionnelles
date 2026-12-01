@@ -18,9 +18,14 @@ class RecetteApiTest extends TestCase
 
     public function test_la_liste_est_paginee(): void
     {
+        // Arrange
         Recette::factory()->count(2)->create();
 
-        $this->getJson('/api/recettes')
+        // Act
+        $reponse = $this->getJson('/api/recettes');
+
+        // Assert
+        $reponse
             ->assertOk()
             ->assertJsonCount(2, 'data')
             ->assertJsonStructure(['data', 'links', 'meta']);
@@ -28,9 +33,14 @@ class RecetteApiTest extends TestCase
 
     public function test_le_detail_d_une_recette_retourne_200(): void
     {
+        // Arrange
         $recette = Recette::factory()->create(['nom' => 'Tarte aux bleuets']);
 
-        $this->getJson("/api/recettes/{$recette->idrecette}")
+        // Act
+        $reponse = $this->getJson("/api/recettes/{$recette->idrecette}");
+
+        // Assert
+        $reponse
             ->assertOk()
             ->assertJsonPath('data.id', $recette->idrecette)
             ->assertJsonPath('data.nom', 'Tarte aux bleuets');
@@ -38,38 +48,57 @@ class RecetteApiTest extends TestCase
 
     public function test_une_recette_absente_retourne_404(): void
     {
-        $this->getJson('/api/recettes/999999')
+        // Act
+        $reponse = $this->getJson('/api/recettes/999999');
+
+        // Assert
+        $reponse
             ->assertNotFound();
     }
 
     public function test_un_visiteur_ne_peut_pas_modifier_une_recette(): void
     {
-        $recette = Recette::factory()->create(['nom' => 'Titre initial']);
-
-        $this->putJson("/api/recettes/{$recette->idrecette}", [
-            'nom' => 'Titre modifié',
-        ])->assertUnauthorized();
-
-        $this->assertDatabaseHas('Recettes', [
-            'idrecette' => $recette->idrecette,
+        // Arrange
+        $utilisateur = User::factory()->create();
+        $recette = Recette::factory()->create([
+            'idutilisateur' => $utilisateur->idUtilisateurs,
             'nom' => 'Titre initial',
         ]);
+
+        // Act
+        $reponse = $this->putJson("/api/recettes/{$recette->idrecette}", [
+            'nom' => 'Titre modifié',
+        ]);
+
+        // Assert
+        $reponse->assertUnauthorized();
+        $this->assertDatabaseHas('Recettes', [
+            'idrecette' => $recette->idrecette,
+            'idutilisateur' => $utilisateur->idUtilisateurs,
+            'nom' => 'Titre initial',
+        ]);
+        $this->assertDatabaseCount('Recettes', 1);
     }
 
     public function test_le_proprietaire_peut_modifier_sa_recette(): void
     {
-        $user = User::factory()->create();
+        // Arrange
+        $utilisateur = User::factory()->create();
         $recette = Recette::factory()->create([
-            'idutilisateur' => $user->idUtilisateurs,
+            'idutilisateur' => $utilisateur->idUtilisateurs,
             'nom' => 'Tarte aux bleuets',
             'description' => 'Description initiale',
         ]);
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($utilisateur);
 
-        $this->putJson("/api/recettes/{$recette->idrecette}", [
+        // Act
+        $reponse = $this->putJson("/api/recettes/{$recette->idrecette}", [
             'nom' => 'Tarte aux bleuets',
             'description' => 'Description test modifier',
-        ])->assertOk()
+        ]);
+
+        // Assert
+        $reponse->assertOk()
             ->assertJsonPath('data.nom', 'Tarte aux bleuets')
             ->assertJsonPath('data.description', 'Description test modifier');
 
@@ -82,6 +111,7 @@ class RecetteApiTest extends TestCase
 
     public function test_un_autre_compte_ne_peut_pas_modifier_la_recette(): void
     {
+        // Arrange
         $proprietaire = User::factory()->create();
         $autre = User::factory()->create();
         $recette = Recette::factory()->create([
@@ -90,54 +120,82 @@ class RecetteApiTest extends TestCase
         ]);
         Sanctum::actingAs($autre);
 
-        $this->putJson("/api/recettes/{$recette->idrecette}", [
+        // Act
+        $reponse = $this->putJson("/api/recettes/{$recette->idrecette}", [
             'nom' => 'Piratage',
-        ])->assertForbidden();
+        ]);
 
+        // Assert
+        $reponse->assertForbidden();
         $this->assertDatabaseHas('Recettes', [
             'idrecette' => $recette->idrecette,
+            'idutilisateur' => $proprietaire->idUtilisateurs,
             'nom' => 'Nom protégé',
         ]);
+        $this->assertDatabaseCount('Recettes', 1);
+    }
+
+    public function test_un_visiteur_ne_peut_pas_creer_une_recette(): void
+    {
+        // Act
+        $reponse = $this->postJson('/api/recettes', [
+            'nom' => 'Tarte aux bleuets',
+            'description' => 'Recette sans authentification.',
+        ]);
+
+        // Assert
+        $reponse->assertUnauthorized();
+        $this->assertDatabaseCount('Recettes', 0);
     }
 
     public function test_la_creation_utilise_le_compte_connecte(): void
     {
-        $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
-        $other = User::factory()->create();
+        // Arrange
+        $utilisateur = User::factory()->create(['role' => User::ROLE_MEMBER]);
+        $autre = User::factory()->create();
         $categorie = Categorie::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($utilisateur);
 
-        $this->postJson('/api/recettes', [
+        // Act
+        $reponse = $this->postJson('/api/recettes', [
             'nom' => 'Tarte aux bleuets',
             'description' => 'Recette créée depuis Postman avec jeton Bearer.',
             'idcategorie' => $categorie->idcategorie,
-            'idutilisateur' => $other->idUtilisateurs,
-        ])->assertStatus(201)
+            'idutilisateur' => $autre->idUtilisateurs,
+        ]);
+
+        // Assert
+        $reponse->assertCreated()
             ->assertJsonPath('data.nom', 'Tarte aux bleuets')
-            ->assertJsonPath('data.auteur.id', $user->idUtilisateurs);
+            ->assertJsonPath('data.auteur.id', $utilisateur->idUtilisateurs);
 
         $this->assertDatabaseHas('Recettes', [
             'nom' => 'Tarte aux bleuets',
-            'idutilisateur' => $user->idUtilisateurs,
+            'idutilisateur' => $utilisateur->idUtilisateurs,
         ]);
     }
 
     public function test_la_creation_avec_image_enregistre_le_fichier(): void
     {
+        // Arrange
         Storage::fake('public');
 
-        $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
+        $utilisateur = User::factory()->create(['role' => User::ROLE_MEMBER]);
         $categorie = Categorie::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($utilisateur);
 
         $image = UploadedFile::fake()->image('recette.jpg');
 
-        $this->post('/api/recettes', [
+        // Act
+        $reponse = $this->post('/api/recettes', [
             'nom' => 'Tarte aux bleuets illustrée',
             'description' => 'Une recette avec photo.',
             'idcategorie' => $categorie->idcategorie,
             'image' => $image,
-        ], ['Accept' => 'application/json'])
+        ], ['Accept' => 'application/json']);
+
+        // Assert
+        $reponse
             ->assertStatus(201)
             ->assertJsonPath('data.nom', 'Tarte aux bleuets illustrée');
 
@@ -149,23 +207,27 @@ class RecetteApiTest extends TestCase
 
     public function test_le_proprietaire_peut_supprimer_sa_recette(): void
     {
+        // Arrange
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $utilisateur = User::factory()->create();
         $path = UploadedFile::fake()->image('a-supprimer.jpg')->store('recettes', 'public');
         $recette = Recette::factory()->create([
-            'idutilisateur' => $user->idUtilisateurs,
+            'idutilisateur' => $utilisateur->idUtilisateurs,
             'image_path' => $path,
         ]);
         Avis::factory()->create([
-            'idutilisateur' => $user->idUtilisateurs,
+            'idutilisateur' => $utilisateur->idUtilisateurs,
             'idrecette' => $recette->idrecette,
         ]);
-        Sanctum::actingAs($user);
+        Sanctum::actingAs($utilisateur);
 
-        $this->deleteJson("/api/recettes/{$recette->idrecette}")
-            ->assertNoContent();
+        // Act
+        $reponse = $this->deleteJson("/api/recettes/{$recette->idrecette}");
 
+        // Assert
+        $reponse->assertOk()
+            ->assertJsonPath('message', 'Recette supprimée.');
         $this->assertDatabaseMissing('Recettes', [
             'idrecette' => $recette->idrecette,
         ]);
@@ -175,15 +237,73 @@ class RecetteApiTest extends TestCase
         Storage::disk('public')->assertMissing($path);
     }
 
+    public function test_un_visiteur_ne_peut_pas_supprimer_une_recette(): void
+    {
+        // Arrange
+        $recette = Recette::factory()->create(['nom' => 'Recette protégée']);
+        $avis = Avis::factory()->create(['idrecette' => $recette->idrecette]);
+
+        // Act
+        $reponse = $this->deleteJson("/api/recettes/{$recette->idrecette}");
+
+        // Assert
+        $reponse->assertUnauthorized();
+        $this->assertDatabaseHas('Recettes', [
+            'idrecette' => $recette->idrecette,
+            'nom' => 'Recette protégée',
+        ]);
+        $this->assertDatabaseHas('Avis', [
+            'idavis' => $avis->idavis,
+            'idrecette' => $recette->idrecette,
+        ]);
+        $this->assertDatabaseCount('Recettes', 1);
+        $this->assertDatabaseCount('Avis', 1);
+    }
+
+    public function test_un_autre_compte_ne_peut_pas_supprimer_la_recette(): void
+    {
+        // Arrange
+        $proprietaire = User::factory()->create();
+        $autre = User::factory()->create();
+        $recette = Recette::factory()->create([
+            'idutilisateur' => $proprietaire->idUtilisateurs,
+            'nom' => 'Recette protégée',
+        ]);
+        $avis = Avis::factory()->create(['idrecette' => $recette->idrecette]);
+        Sanctum::actingAs($autre);
+
+        // Act
+        $reponse = $this->deleteJson("/api/recettes/{$recette->idrecette}");
+
+        // Assert
+        $reponse->assertForbidden();
+        $this->assertDatabaseHas('Recettes', [
+            'idrecette' => $recette->idrecette,
+            'idutilisateur' => $proprietaire->idUtilisateurs,
+            'nom' => 'Recette protégée',
+        ]);
+        $this->assertDatabaseHas('Avis', [
+            'idavis' => $avis->idavis,
+            'idrecette' => $recette->idrecette,
+        ]);
+        $this->assertDatabaseCount('Recettes', 1);
+        $this->assertDatabaseCount('Avis', 1);
+    }
+
     public function test_une_creation_invalide_retourne_422(): void
     {
-        $user = User::factory()->create(['role' => User::ROLE_MEMBER]);
-        Sanctum::actingAs($user);
+        // Arrange
+        $utilisateur = User::factory()->create(['role' => User::ROLE_MEMBER]);
+        Sanctum::actingAs($utilisateur);
 
-        $this->postJson('/api/recettes', [
+        // Act
+        $reponse = $this->postJson('/api/recettes', [
             'nom' => '',
             'description' => '',
-        ])->assertStatus(422)
+        ]);
+
+        // Assert
+        $reponse->assertStatus(422)
             ->assertJsonValidationErrors(['nom', 'description']);
 
         $this->assertDatabaseCount('Recettes', 0);
@@ -191,23 +311,29 @@ class RecetteApiTest extends TestCase
 
     public function test_connexion_et_deconnexion_api(): void
     {
-        $user = User::factory()->create([
+        // Arrange
+        User::factory()->create([
             'courriel' => 'gestionnaire@example.test',
             'motdepasse' => 'password',
         ]);
 
-        $loginResponse = $this->postJson('/api/login', [
+        // Act
+        $reponseConnexion = $this->postJson('/api/login', [
             'courriel' => 'gestionnaire@example.test',
             'motdepasse' => 'password',
-        ])->assertOk()
+        ]);
+
+        // Assert
+        $reponseConnexion->assertOk()
             ->assertJsonStructure(['token', 'token_type', 'user']);
 
-        $token = $loginResponse->json('token');
+        $token = $reponseConnexion->json('token');
 
-        $this->withHeader('Authorization', "Bearer {$token}")
-            ->postJson('/api/logout')
-            ->assertNoContent();
+        $reponseDeconnexion = $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/logout');
 
+        // Assert
+        $reponseDeconnexion->assertNoContent();
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 }
