@@ -7,6 +7,7 @@ sed -i "s/<VirtualHost \\*:80>/<VirtualHost *:${APP_PORT}>/" /etc/apache2/sites-
 
 php artisan migrate --force
 php artisan db:seed --class=CategorieSeeder --force
+php artisan db:seed --class=AdminSeeder --force
 if [ ! -L public/storage ]; then
     php artisan storage:link
 fi
