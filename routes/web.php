@@ -77,3 +77,7 @@ Route::middleware(['auth', EnsureManager::class])->group(function () {
     Route::delete('/administration/utilisateurs/{utilisateur}', [AdministrationController::class, 'destroy'])
         ->name('admin.utilisateurs.destroy');
 });
+
+Route::view('/app/{path?}', 'spa')
+    ->where('path', '.*')
+    ->name('spa');
