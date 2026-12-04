@@ -16,7 +16,8 @@ class RecetteImageTest extends TestCase
 
     public function test_une_recette_peut_recevoir_une_image(): void
     {
-        Storage::fake('public');
+        $uploadsDisk = config('filesystems.uploads');
+        Storage::fake($uploadsDisk);
         $user = User::factory()->create();
         $categorie = Categorie::factory()->create();
 
@@ -29,6 +30,6 @@ class RecetteImageTest extends TestCase
 
         $recette = Recette::firstOrFail();
         $this->assertDatabaseHas('Recettes', ['idrecette' => $recette->idrecette]);
-        Storage::disk('public')->assertExists($recette->image_path);
+        Storage::disk($uploadsDisk)->assertExists($recette->image_path);
     }
 }

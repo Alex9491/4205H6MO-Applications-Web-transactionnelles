@@ -16,7 +16,7 @@
 
     @if ($recette->image_path)
         <img
-            src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($recette->image_path) }}"
+            src="{{ \Illuminate\Support\Facades\Storage::disk(config('filesystems.uploads'))->url($recette->image_path) }}"
             alt="Image de {{ $recette->nom }}"
         >
 

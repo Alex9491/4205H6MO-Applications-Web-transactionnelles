@@ -178,7 +178,8 @@ class RecetteApiTest extends TestCase
     public function test_la_creation_avec_image_enregistre_le_fichier(): void
     {
         // Arrange
-        Storage::fake('public');
+        $uploadsDisk = config('filesystems.uploads');
+        Storage::fake($uploadsDisk);
 
         $utilisateur = User::factory()->create(['role' => User::ROLE_MEMBER]);
         $categorie = Categorie::factory()->create();
@@ -202,16 +203,17 @@ class RecetteApiTest extends TestCase
         $recette = Recette::query()->where('nom', 'Tarte aux bleuets illustrée')->firstOrFail();
 
         $this->assertNotNull($recette->image_path);
-        Storage::disk('public')->assertExists($recette->image_path);
+        Storage::disk($uploadsDisk)->assertExists($recette->image_path);
     }
 
     public function test_le_proprietaire_peut_supprimer_sa_recette(): void
     {
         // Arrange
-        Storage::fake('public');
+        $uploadsDisk = config('filesystems.uploads');
+        Storage::fake($uploadsDisk);
 
         $utilisateur = User::factory()->create();
-        $path = UploadedFile::fake()->image('a-supprimer.jpg')->store('recettes', 'public');
+        $path = UploadedFile::fake()->image('a-supprimer.jpg')->store('recettes', $uploadsDisk);
         $recette = Recette::factory()->create([
             'idutilisateur' => $utilisateur->idUtilisateurs,
             'image_path' => $path,
@@ -234,7 +236,7 @@ class RecetteApiTest extends TestCase
         $this->assertDatabaseMissing('Avis', [
             'idrecette' => $recette->idrecette,
         ]);
-        Storage::disk('public')->assertMissing($path);
+        Storage::disk($uploadsDisk)->assertMissing($path);
     }
 
     public function test_un_visiteur_ne_peut_pas_supprimer_une_recette(): void

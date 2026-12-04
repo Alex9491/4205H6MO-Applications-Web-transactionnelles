@@ -21,7 +21,7 @@
 
     @if ($recette->image_path)
         <img
-            src="{{ Storage::disk('public')->url($recette->image_path) }}"
+            src="{{ Storage::disk(config('filesystems.uploads'))->url($recette->image_path) }}"
             alt="{{ $recette->nom }}"
         >
     @endif

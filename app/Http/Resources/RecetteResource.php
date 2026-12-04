@@ -15,7 +15,7 @@ class RecetteResource extends JsonResource
             'nom' => $this->nom,
             'description' => $this->description,
             'image_url' => $this->image_path
-                ? Storage::disk('public')->url($this->image_path)
+                ? Storage::disk(config('filesystems.uploads'))->url($this->image_path)
                 : null,
             'categorie' => $this->whenLoaded('categorie', fn () => [
                 'id' => $this->categorie->idcategorie,
